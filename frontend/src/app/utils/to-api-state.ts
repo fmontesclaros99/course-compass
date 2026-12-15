@@ -7,7 +7,7 @@ import type { ApiState } from '../models/api-state';
 /** Turns a failed HTTP response into the ApiError the UI can show. */
 export function toApiError(error: HttpErrorResponse): ApiError {
   if (error.status === 0) {
-    return { kind: 'network', message: 'Could not reach the server. Is the mock API running?' };
+    return { kind: 'network', message: 'Could not reach the server. Check your connection and try again.' };
   }
   if (error.status === 404) {
     return { kind: 'not-found', message: 'Not found.' };

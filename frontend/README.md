@@ -12,6 +12,16 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Running with the mock API
+
+The app reads its data from json-server, which serves the repo-root `db.json` on port 3000. In a second terminal, from the `frontend` folder, run:
+
+```bash
+npm run mock:api
+```
+
+If the app shows "Could not reach the server", check that the mock API is running.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
