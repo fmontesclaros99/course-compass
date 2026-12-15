@@ -10,12 +10,12 @@ Week 1 built the CourseCompass frontend on a fullstack scaffold: strict TypeScri
 | 2 | TypeScript I | Legacy `course-utils.ts` converted to strict TypeScript; [migration notes](ts-migration-notes.md) | [#2](https://github.com/fmontesclaros99/course-compass/pull/2) |
 | 3 | TypeScript II | Generic helpers (`filterBy`, `findById`, `groupBy`), `ApiState<T>` discriminated union, `CourseLevel` derived from `COURSE_LEVELS`, `exactOptionalPropertyTypes`, API contract types (`CourseDto`, `CategoryDto`, `ApiError`) | [#3](https://github.com/fmontesclaros99/course-compass/pull/3) |
 | 4 | Testing I | Karma/Jasmine replaced with Vitest + Angular Testing Library, `CourseService`, `CourseListComponent`, type-check step in CI, CI on every PR | [#4](https://github.com/fmontesclaros99/course-compass/pull/4) |
-| 5 | Integration I | Search → list → detail feature on the json-server mock, component tests, UI polish, CI checks required on `main`. Review fixes: DTO mapping with level validation and an injected API base URL (#4), `filterBy` limited to primitive properties (#3) | Day 5 PR |
+| 5 | Integration I | Search → list → detail feature on the json-server mock, component tests, UI polish, CI checks required on `main`. Review fixes: DTO mapping with level validation and an injected API base URL (#4), `filterBy` limited to primitive properties (#3) | [#5](https://github.com/fmontesclaros99/course-compass/pull/5) |
 
 ## By the numbers
-- **Tests:** 41 across 10 spec files, all passing. They cover the utilities, models, service, the API state helper, the app shell, and the course list, search and detail components.
+- **Tests:** 43 across 10 spec files, all passing. They cover the utilities, models, service, the API state helper, the app shell, and the course list, search and detail components.
 - **CI:** `frontend-ci` (lint, type-check, tests, production build) and `backend-ci` (restore, build) run on every PR. Both are required to merge into `main`.
-- **PRs:** #1–#3 squash-merged into `main`. #4 and the Day 5 PR are in review.
+- **PRs:** #1–#3 squash-merged into `main`. #4 was closed in favour of #5, which carries its commits plus the Day 5 work.
 - **`any` in app code:** none. ESLint's `no-explicit-any` rule checks this in CI.
 
 ## What strict types caught
