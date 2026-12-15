@@ -45,6 +45,16 @@ describe('CourseDetailComponent', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Course not found.');
   });
 
+  it('shows the server error message on a 500', async () => {
+    const http = await setup('c-106');
+
+    http
+      .expectOne(`${TEST_COURSES_URL}/c-106`)
+      .flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server returned an error (500).');
+  });
+
   it('links back to the search page', async () => {
     const http = await setup('c-106');
     http.expectOne(`${TEST_COURSES_URL}/c-106`).flush(getCourseOrThrow(SEED_COURSES, 'c-106'));
