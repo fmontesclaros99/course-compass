@@ -31,7 +31,14 @@ export class CourseService {
 
   /** GET /courses */
   getCourses(): Observable<Course[]> {
-    return this.http.get<CourseDto[]>(this.coursesUrl).pipe(map((dtos) => dtos.map(toCourse)));
+    return this.http.get<CourseDto[]>(this.coursesUrl).pipe(
+      map((dtos) => {
+        if (!Array.isArray(dtos)) {
+          throw new ApiContractError('courses', 'Expected an array of courses.');
+        }
+        return dtos.map(toCourse);
+      }),
+    );
   }
 
   /** GET /courses/{id} */

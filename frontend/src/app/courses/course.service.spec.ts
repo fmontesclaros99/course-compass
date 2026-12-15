@@ -64,4 +64,12 @@ describe('CourseService', () => {
 
     await expect(courses).rejects.toBeInstanceOf(ApiContractError);
   });
+
+  it('rejects a response that is not an array of courses', async () => {
+    const courses = firstValueFrom(service.getCourses());
+
+    httpTesting.expectOne(TEST_COURSES_URL).flush({});
+
+    await expect(courses).rejects.toBeInstanceOf(ApiContractError);
+  });
 });
