@@ -1,11 +1,14 @@
+using CourseCompass.Api.Data;
 using CourseCompass.Api.Services;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// In-memory data until EF Core arrives on Day 7. Singletons, so the data lives as long as the app.
-builder.Services.AddSingleton<ICourseService, InMemoryCourseService>();
-builder.Services.AddSingleton<ICategoryService, InMemoryCategoryService>();
+builder.Services.AddDbContext<CourseCompassDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("CourseCompass")));
+builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 // Validation errors use the JSON property names ("title", not "Title"), matching the frontend's fieldErrors.
 builder.Services.AddControllers(options =>
@@ -19,6 +22,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Development only: create or update the local SQLite database on startup, so `dotnet run` just works.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<CourseCompassDbContext>().Database.Migrate();
+}
 
 // First in the pipeline, so it catches exceptions from everything after it: logs them and returns a 500 ProblemDetails.
 app.UseExceptionHandler();

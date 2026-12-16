@@ -8,8 +8,7 @@ public sealed class CreateCourseDto
     [Required, StringLength(200)]
     public string Title { get; init; } = "";
 
-    [Required]
-    [AllowedValues("beginner", "intermediate", "advanced", ErrorMessage = "Level must be beginner, intermediate or advanced.")]
+    [Required, CourseLevel]
     public string Level { get; init; } = "";
 
     [Range(1, 10_000)]
