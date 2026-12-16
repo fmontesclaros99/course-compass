@@ -6,15 +6,18 @@ namespace CourseCompass.Api.Controllers;
 
 [ApiController]
 [Route("api/courses")]
-public sealed class CoursesController(ICourseService courses) : ControllerBase
+public sealed class CoursesController(ICourseService courses, ICategoryService categories) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<CourseDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CourseDto>>> GetCourses(CancellationToken cancellationToken)
     {
         return Ok(await courses.GetCoursesAsync(cancellationToken));
     }
 
     [HttpGet("{id}")]
+    [ProducesResponseType<CourseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CourseDto>> GetCourse(string id, CancellationToken cancellationToken)
     {
         var course = await courses.GetCourseAsync(id, cancellationToken);
@@ -22,21 +25,35 @@ public sealed class CoursesController(ICourseService courses) : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<CourseDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CourseDto>> CreateCourse(CreateCourseDto course, CancellationToken cancellationToken)
     {
+        var knownCategories = await categories.GetCategoriesAsync(cancellationToken);
+        if (!knownCategories.Any(c => c.Slug == course.Category))
+        {
+            ModelState.AddModelError("category", $"Category must be one of: {string.Join(", ", knownCategories.Select(c => c.Slug))}.");
+            return ValidationProblem(ModelState);
+        }
+
         var created = await courses.CreateCourseAsync(course, cancellationToken);
         if (created is null)
         {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
+            // 409 uses the validation shape, so the frontend shows it next to the title field (see docs/api-error-contract.md).
+            ModelState.AddModelError("title", $"A course titled '{course.Title.Trim()}' already exists.");
+            return ValidationProblem(
                 title: "Course already exists",
-                detail: $"A course titled '{course.Title.Trim()}' already exists.");
+                statusCode: StatusCodes.Status409Conflict,
+                modelStateDictionary: ModelState);
         }
 
         return CreatedAtAction(nameof(GetCourse), new { id = created.Id }, created);
     }
 
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteCourse(string id, CancellationToken cancellationToken)
     {
         return await courses.DeleteCourseAsync(id, cancellationToken) ? NoContent() : NotFound();
