@@ -16,3 +16,8 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local SQLite database (created by dotnet run / dotnet ef database update)
+*.db
+*.db-shm
+*.db-wal
