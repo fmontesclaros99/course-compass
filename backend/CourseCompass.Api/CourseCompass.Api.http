@@ -49,7 +49,10 @@ Content-Type: application/json
   "category": "language"
 }
 
-### Delete a course (204), then again (404)
+### Delete a course (204)
+DELETE {{host}}/api/courses/c-106
+
+### Delete the same course again (404)
 DELETE {{host}}/api/courses/c-106
 
 ### List categories (200)
