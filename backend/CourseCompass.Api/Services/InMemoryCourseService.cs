@@ -12,6 +12,8 @@ public sealed class InMemoryCourseService : ICourseService
 {
     private readonly object _gate = new();
     private readonly List<Course> _courses = SeedData.Courses.Select(Copy).ToList();
+    /// <summary>Highest id number handed out so far. Only goes up, so a deleted id is never reused.</summary>
+    private int _lastIdNumber = SeedData.Courses.Max(c => int.Parse(c.Id[2..]));
 
     public Task<IReadOnlyList<CourseDto>> GetCoursesAsync(CancellationToken cancellationToken = default)
     {
@@ -64,8 +66,8 @@ public sealed class InMemoryCourseService : ICourseService
         }
     }
 
-    /// <summary>Ids follow the seed data's pattern: c-101, c-102, …</summary>
-    private string NextId() => $"c-{_courses.Select(c => int.Parse(c.Id[2..])).DefaultIfEmpty(100).Max() + 1}";
+    /// <summary>Ids follow the seed data's pattern: c-101, c-102, … Called inside the lock.</summary>
+    private string NextId() => $"c-{++_lastIdNumber}";
 
     private static Course Copy(Course course) => new()
     {
