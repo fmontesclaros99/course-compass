@@ -4,7 +4,7 @@ namespace CourseCompass.Api.Services;
 
 public interface ICourseService
 {
-    Task<IReadOnlyList<CourseDto>> GetCoursesAsync(CancellationToken cancellationToken = default);
+    Task<PagedResult<CourseDto>> GetCoursesAsync(CourseListQuery query, CancellationToken cancellationToken = default);
 
     /// <returns>The course, or null if no course has this id.</returns>
     Task<CourseDto?> GetCourseAsync(string id, CancellationToken cancellationToken = default);

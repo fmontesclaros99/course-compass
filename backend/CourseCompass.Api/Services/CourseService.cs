@@ -8,12 +8,19 @@ namespace CourseCompass.Api.Services;
 /// <summary>Reads and writes courses with EF Core. Reads use AsNoTracking and project straight to DTOs.</summary>
 public sealed class CourseService(CourseCompassDbContext db) : ICourseService
 {
-    public async Task<IReadOnlyList<CourseDto>> GetCoursesAsync(CancellationToken cancellationToken = default) =>
-        await db.Courses
+    public async Task<PagedResult<CourseDto>> GetCoursesAsync(CourseListQuery query, CancellationToken cancellationToken = default)
+    {
+        var totalCount = await db.Courses.CountAsync(cancellationToken);
+        var items = await db.Courses
             .AsNoTracking()
             .OrderBy(c => c.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .Select(MappingExtensions.ToCourseDto)
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<CourseDto>(items, query.Page, query.PageSize, totalCount);
+    }
 
     public async Task<CourseDto?> GetCourseAsync(string id, CancellationToken cancellationToken = default)
     {

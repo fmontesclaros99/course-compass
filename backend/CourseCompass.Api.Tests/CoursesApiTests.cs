@@ -18,11 +18,15 @@ public class CoursesApiTests : IClassFixture<CourseCompassApiFactory>
     }
 
     [Fact]
-    public async Task GetCourses_returns_200()
+    public async Task GetCourses_returns_200_with_the_first_page()
     {
         var response = await _client.GetAsync("/api/courses");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadFromJsonAsync<PagedResult<CourseDto>>();
+        Assert.Equal(1, page!.Page);
+        Assert.Equal(CourseListQuery.DefaultPageSize, page.PageSize);
+        Assert.Contains(page.Items, c => c.Id == "c-101");
     }
 
     [Fact]
