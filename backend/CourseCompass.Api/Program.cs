@@ -9,6 +9,7 @@ builder.Services.AddDbContext<CourseCompassDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("CourseCompass")));
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<CourseReportService>();
 
 // Validation errors use the JSON property names ("title", not "Title"), matching the frontend's fieldErrors.
 builder.Services.AddControllers(options =>

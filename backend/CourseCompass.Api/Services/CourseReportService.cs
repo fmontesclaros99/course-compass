@@ -1,45 +1,36 @@
-﻿// CourseReportService.cs — LEGACY MODULE (seeded into the training repo on Day 1)
-// Purpose: Day 7 EF Core drill target. Seed exactly as-is, WITHOUT any flaw-tagged comments.
-// The scoring key lives in em-provided-items/README.md#day-7 (EM ONLY).
-// Early visibility of the code is acceptable: it is her codebase from Day 1, and the
-// measurement on Day 7 is the fix plus the PR review, not surprise.
-
+﻿using CourseCompass.Api.Data;
+using CourseCompass.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace CourseCompass.Api.Services;
 
-public class CourseReportService
+/// <summary>Read-only course reports. Each method sends one SQL query and lets the database filter and aggregate.</summary>
+public sealed class CourseReportService(CourseCompassDbContext db)
 {
-    private readonly CourseCompassDbContext _db;
-
-    public CourseReportService(CourseCompassDbContext db)
-    {
-        _db = db;
-    }
-
-    public List<CourseSummary> GetCourseSummariesWithAuthors()
-    {
-        var result = new List<CourseSummary>();
-        var courses = _db.Courses.ToList();
-        foreach (var c in courses)
-        {
-            var author = _db.Authors.Where(a => a.Id == c.AuthorId).FirstOrDefault();
-            var ratings = _db.Ratings.Where(r => r.CourseId == c.Id).ToList();
-            result.Add(new CourseSummary
+    /// <summary>Every course with its author and average rating, highest first. Courses with no ratings come last.</summary>
+    public async Task<IReadOnlyList<CourseSummary>> GetCourseSummariesWithAuthorsAsync(CancellationToken cancellationToken = default) =>
+        await db.Courses
+            .AsNoTracking()
+            .Select(c => new CourseSummary
             {
                 Title = c.Title,
-                AuthorName = author.Name,
-                AverageRating = ratings.Average(r => r.Stars)
-            });
-        }
-        return result.OrderByDescending(s => s.AverageRating).ToList();
-    }
+                AuthorName = c.Author.Name,
+                // Runs as SQL AVG, which returns NULL when there are no ratings, so nothing throws.
+                AverageRating = c.Ratings.Average(r => (double?)r.Stars),
+            })
+            .OrderByDescending(s => s.AverageRating)
+            .ThenBy(s => s.Title)
+            .ToListAsync(cancellationToken);
 
-    public List<Course> Search(string term)
+    /// <summary>Courses whose title contains the term, ignoring case. The filter runs in SQL, not in memory.</summary>
+    public async Task<IReadOnlyList<CourseDto>> SearchAsync(string term, CancellationToken cancellationToken = default)
     {
-        var all = _db.Courses.AsEnumerable();
-        return all.Where(c => c.Title.ToLower().Contains(term.ToLower()))
-                  .OrderBy(c => c.Title)
-                  .ToList();
+        var lowerTerm = term.ToLower();
+        return await db.Courses
+            .AsNoTracking()
+            .Where(c => c.Title.ToLower().Contains(lowerTerm))
+            .OrderBy(c => c.Title)
+            .Select(MappingExtensions.ToCourseDto)
+            .ToListAsync(cancellationToken);
     }
 }

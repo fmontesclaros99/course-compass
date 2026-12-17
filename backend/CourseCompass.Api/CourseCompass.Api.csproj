@@ -16,10 +16,4 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
-  <!-- Legacy seed file, not compiled yet. Day 7 replaces it and removes these lines. -->
-  <ItemGroup>
-    <Compile Remove="Services/CourseReportService.cs" />
-    <None Include="Services/CourseReportService.cs" />
-  </ItemGroup>
-
 </Project>
