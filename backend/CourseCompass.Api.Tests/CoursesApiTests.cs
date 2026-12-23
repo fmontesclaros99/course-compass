@@ -72,6 +72,19 @@ public class CoursesApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("title", problem!.Errors.Keys);
         Assert.Contains("level", problem.Errors.Keys);
     }
+    
+    [Fact]
+    public async Task CreateCourse_returns_400_with_a_category_error_for_an_unknown_category()
+    {
+        var course = new { title = "Misfiled Course", level = "beginner", durationMins = 30, author = "Internal", category = "bakcend" };
+
+        var response = await _client.PostAsJsonAsync("/api/courses", course);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(ProblemJson, response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.Contains("category", problem!.Errors.Keys);
+    }
 
     [Fact]
     public async Task CreateCourse_returns_409_with_a_title_error_for_a_duplicate_title()
