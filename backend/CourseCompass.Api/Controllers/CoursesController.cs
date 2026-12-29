@@ -9,10 +9,11 @@ namespace CourseCompass.Api.Controllers;
 public sealed class CoursesController(ICourseService courses, ICategoryService categories) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<CourseDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<CourseDto>>> GetCourses(CancellationToken cancellationToken)
+    [ProducesResponseType<PagedResult<CourseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<CourseDto>>> GetCourses([FromQuery] CourseListQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await courses.GetCoursesAsync(cancellationToken));
+        return Ok(await courses.GetCoursesAsync(query, cancellationToken));
     }
 
     [HttpGet("{id}")]

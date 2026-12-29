@@ -2,28 +2,31 @@ using System.Net;
 using System.Net.Http.Json;
 using CourseCompass.Api.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace CourseCompass.Api.Tests;
 
-/// <summary>Starts the API in memory and sends real HTTP requests to it.</summary>
-public class CoursesApiTests : IClassFixture<WebApplicationFactory<Program>>
+/// <summary>Starts the API with an in-memory database and sends real HTTP requests to it.</summary>
+public class CoursesApiTests : IClassFixture<CourseCompassApiFactory>
 {
     private const string ProblemJson = "application/problem+json";
 
     private readonly HttpClient _client;
 
-    public CoursesApiTests(WebApplicationFactory<Program> factory)
+    public CoursesApiTests(CourseCompassApiFactory factory)
     {
         _client = factory.CreateClient();
     }
 
     [Fact]
-    public async Task GetCourses_returns_200()
+    public async Task GetCourses_returns_200_with_the_first_page()
     {
         var response = await _client.GetAsync("/api/courses");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadFromJsonAsync<PagedResult<CourseDto>>();
+        Assert.Equal(1, page!.Page);
+        Assert.Equal(CourseListQuery.DefaultPageSize, page.PageSize);
+        Assert.Contains(page.Items, c => c.Id == "c-101");
     }
 
     [Fact]
@@ -111,5 +114,24 @@ public class CoursesApiTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateCourse_never_reuses_a_deleted_id()
+    {
+        var first = await CreateCourseAsync("Id reuse check 1");
+        await _client.DeleteAsync($"/api/courses/{first.Id}");
+
+        var second = await CreateCourseAsync("Id reuse check 2");
+
+        Assert.NotEqual(first.Id, second.Id);
+    }
+
+    private async Task<CourseDto> CreateCourseAsync(string title)
+    {
+        var course = new { title, level = "beginner", durationMins = 30, author = "Internal", category = "backend" };
+        var response = await _client.PostAsJsonAsync("/api/courses", course);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<CourseDto>())!;
     }
 }

@@ -1,7 +1,15 @@
 @host = http://localhost:5258
 
-### List courses (200)
+### List courses, first page (200)
 GET {{host}}/api/courses
+Accept: application/json
+
+### List courses, page 2 with 4 per page (200)
+GET {{host}}/api/courses?page=2&pageSize=4
+Accept: application/json
+
+### Page size over the limit (400)
+GET {{host}}/api/courses?pageSize=51
 Accept: application/json
 
 ### Get one course (200)
@@ -57,4 +65,12 @@ DELETE {{host}}/api/courses/c-106
 
 ### List categories (200)
 GET {{host}}/api/categories
+Accept: application/json
+
+### Course report: author and average rating, one SQL query (200)
+GET {{host}}/api/reports/course-summaries
+Accept: application/json
+
+### Search course titles, case-insensitive (200)
+GET {{host}}/api/reports/search?term=core
 Accept: application/json
